@@ -40,7 +40,7 @@ const STATIC_PAGES: PageMeta[] = [
     path: '/about/',
     title: `About and contact — ${SITE.name}`,
     description:
-      'Cortavia is an online AI solutions company helping businesses think beyond traditional AI. Get in touch at contact@cortavia.in.',
+      'Cortavia is an online AI solutions company helping businesses move safely into AI. Get in touch at contact@cortavia.in.',
   },
 ];
 

@@ -5,7 +5,7 @@ export const SITE = {
   legalName: 'CORTAVIA AI Solutions',
   url: 'https://cortavia.in',
   email: 'contact@cortavia.in',
-  tagline: 'Think beyond AI',
+  tagline: 'Safely into AI',
   year: 2026,
 };
 

@@ -17,7 +17,7 @@ export default function About() {
             About
           </motion.p>
           <Reveal y={26}>
-            <h1 className="h1">Helping businesses think beyond traditional AI.</h1>
+            <h1 className="h1">Helping businesses move safely into AI.</h1>
             <p className="lead">
               Cortavia is an online AI solutions company. We are a team of AI experts, data
               scientists and business consultants who want AI to do useful, practical work.
