@@ -1,5 +1,4 @@
 import { SITE } from './data/site';
-import { policies, getPolicy } from './content/policies';
 
 export interface PageMeta {
   path: string;
@@ -15,7 +14,7 @@ const HOME: PageMeta = {
     'Cortavia helps owner-run businesses in India use ChatGPT, Claude, Gemini and Copilot with the right accounts, clear rules and regular checks. Start with an AI Safety Check.',
 };
 
-const STATIC_PAGES: PageMeta[] = [
+const PAGES: PageMeta[] = [
   HOME,
   {
     path: '/use-cases/',
@@ -51,14 +50,7 @@ export const NOT_FOUND: PageMeta = {
 };
 
 export function allPages(): PageMeta[] {
-  return [
-    ...STATIC_PAGES,
-    ...policies.map((p) => ({
-      path: `/${p.slug}/privacy`,
-      title: `${p.name} Privacy Policy — ${SITE.name}`,
-      description: p.description,
-    })),
-  ];
+  return PAGES;
 }
 
 function normalise(pathname: string): string {
@@ -68,9 +60,5 @@ function normalise(pathname: string): string {
 
 export function metaFor(pathname: string): PageMeta {
   const p = normalise(pathname);
-  const found = allPages().find((m) => normalise(m.path) === p);
-  if (found) return found;
-  const pol = /^\/([a-z]+)\/privacy$/.exec(p);
-  if (pol && getPolicy(pol[1])) return allPages().find((m) => normalise(m.path) === p) ?? NOT_FOUND;
-  return NOT_FOUND;
+  return PAGES.find((m) => normalise(m.path) === p) ?? NOT_FOUND;
 }

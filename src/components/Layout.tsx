@@ -44,15 +44,13 @@ export default function Layout({ children }: { children: ReactNode }) {
     }
   }, [pathname, hash]);
 
-  const policy = pathname.endsWith('/privacy') || pathname.endsWith('/privacy/');
-
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <ScrollProgress />
-      {!policy && <NeuralBackground />}
+      <NeuralBackground />
       <Header />
       <AnimatePresence
         mode="wait"

@@ -5,9 +5,7 @@ import UseCases from './pages/UseCases';
 import Services from './pages/Services';
 import About from './pages/About';
 import Careers from './pages/Careers';
-import Privacy from './pages/Privacy';
 import NotFound from './pages/NotFound';
-import { policies } from './content/policies';
 
 export default function App() {
   const location = useLocation();
@@ -21,9 +19,6 @@ export default function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/about" element={<About />} />
         <Route path="/careers" element={<Careers />} />
-        {policies.map((p) => (
-          <Route key={p.slug} path={`/${p.slug}/privacy`} element={<Privacy slug={p.slug} />} />
-        ))}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>
