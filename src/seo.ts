@@ -1,5 +1,4 @@
 import { SITE } from './data/site';
-import { useCases, getUseCase } from './data/useCases';
 import { policies, getPolicy } from './content/policies';
 
 export interface PageMeta {
@@ -20,27 +19,27 @@ const STATIC_PAGES: PageMeta[] = [
   HOME,
   {
     path: '/use-cases/',
-    title: `AI use cases by industry and function — ${SITE.name}`,
+    title: `Use cases: safer ways to ask AI — ${SITE.name}`,
     description:
-      'A library of illustrative AI use cases, organised by industry, business function and type of AI. Examples of what is possible, not client results.',
+      'Nine everyday jobs from accounts, HR and sales. See a risky message to an AI tool, then a safer way to ask for the same thing.',
   },
   {
     path: '/services/',
     title: `Services — ${SITE.name}`,
     description:
-      'Conversational AI, document intelligence, predictive analytics, intelligent automation, generative content and evaluation. AI built around how your organisation already works.',
+      'An AI Safety Check, then only the help you need: company accounts and settings, training for each team, and monthly care.',
   },
   {
     path: '/careers/',
     title: `Careers — ${SITE.name}`,
     description:
-      'Join Cortavia, a small, fully online AI solutions company. See our open roles and how to apply.',
+      'Help business owners take charge of AI. See the open role at Cortavia, a fully online company, and how to apply.',
   },
   {
     path: '/about/',
     title: `About and contact — ${SITE.name}`,
     description:
-      'Cortavia is an online AI solutions company helping businesses move safely into AI. Get in touch at contact@cortavia.in.',
+      'Cortavia puts your team’s AI use under control. Meet the founder, see who holds which data, and write to contact@cortavia.in.',
   },
 ];
 
@@ -54,11 +53,6 @@ export const NOT_FOUND: PageMeta = {
 export function allPages(): PageMeta[] {
   return [
     ...STATIC_PAGES,
-    ...useCases.map((u) => ({
-      path: `/use-cases/${u.slug}/`,
-      title: `${u.title} — AI use case | ${SITE.name}`,
-      description: u.summary,
-    })),
     ...policies.map((p) => ({
       path: `/${p.slug}/privacy`,
       title: `${p.name} Privacy Policy — ${SITE.name}`,
@@ -76,8 +70,6 @@ export function metaFor(pathname: string): PageMeta {
   const p = normalise(pathname);
   const found = allPages().find((m) => normalise(m.path) === p);
   if (found) return found;
-  const uc = p.startsWith('/use-cases/') ? getUseCase(p.slice('/use-cases/'.length)) : undefined;
-  if (uc) return { path: p, title: uc.title, description: uc.summary };
   const pol = /^\/([a-z]+)\/privacy$/.exec(p);
   if (pol && getPolicy(pol[1])) return allPages().find((m) => normalise(m.path) === p) ?? NOT_FOUND;
   return NOT_FOUND;

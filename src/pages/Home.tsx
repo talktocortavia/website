@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { RuledList } from '../components/Blocks';
+import { DataSlipsOut, EveryoneUsesAi, InOrder, NoRules } from '../components/StoryPictures';
 import { SITE, mailto } from '../data/site';
 import {
   CHOICES,
@@ -25,7 +27,6 @@ function BossGame() {
 
   return (
     <div className="boss">
-      <h2 className="boss-title">You’re the boss. Would you allow this?</h2>
       <div className="boss-teams" role="group" aria-label="Choose a team">
         {TEAMS.map((name, t) => (
           <button
@@ -64,44 +65,64 @@ function BossGame() {
   );
 }
 
-function RuledList({ items }: { items: { title: string; text: string }[] }) {
-  return (
-    <ul className="ruled">
-      {items.map((i) => (
-        <li key={i.title}>
-          <h3>{i.title}</h3>
-          <p>{i.text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const STORY: { picture: ReactNode; line: string; more?: string }[] = [
+  { picture: <EveryoneUsesAi />, line: 'Your team is already using AI' },
+  { picture: <NoRules />, line: 'Everyone has their own account, and nobody has rules' },
+  { picture: <DataSlipsOut />, line: 'Client details slip out, and work gets done twice' },
+  {
+    picture: <InOrder />,
+    line: 'Cortavia puts it in order',
+    more: 'Company accounts, a one-page policy, a clear view for you, and a team that uses AI well.',
+  },
+];
 
 export default function Home() {
   return (
     <>
       <section className="home-hero">
+        <div className="container">
+          <h1 className="home-title">We put your team’s AI use under control</h1>
+          <p className="top-lead">
+            Here is how it usually goes in an owner-run business. This is a typical case, not a real
+            client.
+          </p>
+          <ol className="story">
+            {STORY.map((s) => (
+              <li key={s.line}>
+                <div className="story-step">{s.picture}</div>
+                <div className="story-step">
+                  <h2>{s.line}</h2>
+                  {s.more && <p>{s.more}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="actions">
+            <a className="btn btn-primary" href={BOOK}>
+              Book an AI Safety Check
+            </a>
+            <a className="btn btn-ghost" href="#control">
+              See what we control
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-tint" aria-labelledby="boss-h">
         <div className="container home-two home-two-mid">
           <div>
-            <h1 className="home-title">We put your team’s AI use under control</h1>
-            <p className="lead">
-              ChatGPT, Claude, Gemini and Copilot are already good tools. Cortavia helps owner-run
-              businesses in India use them with the right accounts, clear rules and regular checks.
+            <h2 id="boss-h" className="h2">
+              You’re the boss. Would you allow this?
+            </h2>
+            <p className="home-intro">
+              Six situations from accounts, HR and sales. Make the call, then see what we would do.
             </p>
-            <div className="actions">
-              <a className="btn btn-primary" href={BOOK}>
-                Book an AI Safety Check
-              </a>
-              <a className="btn btn-ghost" href="#control">
-                See what we control
-              </a>
-            </div>
           </div>
           <BossGame />
         </div>
       </section>
 
-      <section id="check" className="section section-tint home-anchor" aria-labelledby="check-h">
+      <section id="check" className="section home-anchor" aria-labelledby="check-h">
         <div className="container home-two">
           <div>
             <h2 id="check-h" className="h2">
@@ -123,7 +144,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="control" className="section home-anchor" aria-labelledby="control-h">
+      <section id="control" className="section section-tint home-anchor" aria-labelledby="control-h">
         <div className="container">
           <h2 id="control-h" className="h2">
             What “under control” means
@@ -145,7 +166,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-tint" aria-labelledby="after-h">
+      <section className="section" aria-labelledby="after-h">
         <div className="container home-two">
           <div>
             <h2 id="after-h" className="h2">
@@ -167,7 +188,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="data" className="section home-anchor" aria-labelledby="data-h">
+      <section id="data" className="section section-tint home-anchor" aria-labelledby="data-h">
         <div className="container home-two">
           <h2 id="data-h" className="h2">
             What we see, and what we don’t keep
@@ -176,7 +197,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-tint" aria-labelledby="questions-h">
+      <section className="section" aria-labelledby="questions-h">
         <div className="container home-two">
           <h2 id="questions-h" className="h2">
             Questions owners ask
@@ -185,7 +206,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="who" className="section home-anchor" aria-labelledby="who-h">
+      <section id="who" className="section section-tint home-anchor" aria-labelledby="who-h">
         <div className="container home-two">
           <h2 id="who-h" className="h2">
             Who you’ll work with

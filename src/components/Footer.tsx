@@ -17,13 +17,13 @@ export default function Footer() {
           <Logo light />
           <p className="footer-tag">{SITE.tagline}.</p>
           <p className="footer-note">
-            An online AI solutions company. We work with clients remotely.
+            We put your team’s AI use under control. Fully online.
           </p>
         </div>
         <nav className="footer-col" aria-label="Explore">
           <h2 className="footer-h">Explore</h2>
-          <Link to="/use-cases/">Use cases</Link>
           <Link to="/services/">Services</Link>
+          <Link to="/use-cases/">Use cases</Link>
           <Link to="/about/">About</Link>
           <Link to="/careers/">Careers</Link>
         </nav>

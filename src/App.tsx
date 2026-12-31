@@ -1,8 +1,7 @@
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import UseCases from './pages/UseCases';
-import UseCaseDetail from './pages/UseCaseDetail';
 import Services from './pages/Services';
 import About from './pages/About';
 import Careers from './pages/Careers';
@@ -18,7 +17,7 @@ export default function App() {
       <Routes location={location}>
         <Route path="/" element={<Home />} />
         <Route path="/use-cases" element={<UseCases />} />
-        <Route path="/use-cases/:slug" element={<UseCaseDetail />} />
+        <Route path="/use-cases/:slug" element={<Navigate to="/use-cases/" replace />} />
         <Route path="/services" element={<Services />} />
         <Route path="/about" element={<About />} />
         <Route path="/careers" element={<Careers />} />

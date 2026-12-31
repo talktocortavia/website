@@ -1,191 +1,125 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import UseCaseCard from '../components/UseCaseCard';
-import {
-  AI_TYPES,
-  FUNCTIONS,
-  INDUSTRIES,
-  useCases,
-  type UseCase,
-} from '../data/useCases';
-import { EASE, Reveal } from '../components/motion';
+import { useRef, useState } from 'react';
+import { PageEnd, PageTop } from '../components/Blocks';
+import { mailto } from '../data/site';
+import { TEAMS, jobs, rules } from '../data/useCases';
 
-type GroupKey = 'industry' | 'fn' | 'ai';
-type Selection = Record<GroupKey, string[]>;
-
-const EMPTY: Selection = { industry: [], fn: [], ai: [] };
-
-const GROUPS: { key: GroupKey; param: string; label: string; options: readonly string[] }[] = [
-  { key: 'industry', param: 'industry', label: 'Industry', options: INDUSTRIES },
-  { key: 'fn', param: 'function', label: 'Business function', options: FUNCTIONS },
-  { key: 'ai', param: 'type', label: 'Type of AI', options: AI_TYPES },
-];
-
-function matches(u: UseCase, sel: Selection, q: string, skip?: GroupKey): boolean {
-  if (skip !== 'industry' && sel.industry.length && !u.industries.some((i) => sel.industry.includes(i)))
-    return false;
-  if (skip !== 'fn' && sel.fn.length && !sel.fn.includes(u.fn)) return false;
-  if (skip !== 'ai' && sel.ai.length && !sel.ai.includes(u.ai)) return false;
-  if (q) {
-    const hay = `${u.title} ${u.summary} ${u.industries.join(' ')} ${u.fn} ${u.ai}`.toLowerCase();
-    if (!hay.includes(q)) return false;
-  }
-  return true;
+/** Shows a message with its [bracketed] words marked. */
+function Message({ text, safer }: { text: string; safer: boolean }) {
+  return (
+    <p className="ask-message">
+      {text
+        .split(/(\[[^\]]+\])/)
+        .filter(Boolean)
+        .map((part, i) =>
+          part.startsWith('[') ? (
+            <mark key={i} className={safer ? 'gap' : 'secret'}>
+              {part.slice(1, -1)}
+            </mark>
+          ) : (
+            part
+          ),
+        )}
+    </p>
+  );
 }
 
-function optionValueMatches(u: UseCase, key: GroupKey, option: string): boolean {
-  if (key === 'industry') return u.industries.includes(option as UseCase['industries'][number]);
-  if (key === 'fn') return u.fn === option;
-  return u.ai === option;
-}
+function Asks() {
+  const [index, setIndex] = useState(0);
+  const [safer, setSafer] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const job = jobs[index];
 
-export default function UseCases() {
-  const [sel, setSel] = useState<Selection>(EMPTY);
-  const [query, setQuery] = useState('');
-  const [panelOpen, setPanelOpen] = useState(false);
-  const ready = useRef(false);
-
-  // Read filters from the address once, after hydration.
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    const next: Selection = { industry: [], fn: [], ai: [] };
-    for (const g of GROUPS) {
-      const raw = p.get(g.param);
-      if (raw) next[g.key] = raw.split(',').filter((v) => g.options.includes(v));
-    }
-    setSel(next);
-    setQuery(p.get('q') ?? '');
-    ready.current = true;
-  }, []);
-
-  // Keep the address in step with the filters so a view can be shared.
-  useEffect(() => {
-    if (!ready.current) return;
-    const p = new URLSearchParams();
-    for (const g of GROUPS) if (sel[g.key].length) p.set(g.param, sel[g.key].join(','));
-    if (query.trim()) p.set('q', query.trim());
-    const qs = p.toString();
-    window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
-  }, [sel, query]);
-
-  const q = query.trim().toLowerCase();
-  const visible = useMemo(() => useCases.filter((u) => matches(u, sel, q)), [sel, q]);
-  const activeCount = sel.industry.length + sel.fn.length + sel.ai.length;
-
-  const toggle = (key: GroupKey, option: string) =>
-    setSel((s) => ({
-      ...s,
-      [key]: s[key].includes(option) ? s[key].filter((o) => o !== option) : [...s[key], option],
-    }));
-
-  const clear = () => {
-    setSel(EMPTY);
-    setQuery('');
+  const pick = (i: number) => {
+    setIndex(i);
+    setSafer(false);
+    // On a phone the message sits below the list, so bring it into view.
+    if (window.matchMedia('(max-width: 860px)').matches) panel.current?.scrollIntoView();
   };
 
   return (
-    <>
-      <section className="page-head">
-        <div className="container">
-          <p className="eyebrow">Use cases</p>
-          <Reveal y={26}>
-            <h1 className="h1">Where AI helps, by industry, function and type.</h1>
-            <p className="lead">
-              A growing library of illustrative examples. Each one describes a common problem, what
-              AI can do about it, and what to watch for. They show what is possible. They are not
-              client results.
-            </p>
-          </Reveal>
+    <div className="container asks">
+      <div className="ask-jobs" role="group" aria-label="Choose a job">
+        {TEAMS.map((team, t) => (
+          <div key={team}>
+            <h2>{team}</h2>
+            {jobs.map((j, i) =>
+              j.team === t ? (
+                <button key={j.name} type="button" aria-pressed={i === index} onClick={() => pick(i)}>
+                  {j.name}
+                </button>
+              ) : null,
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="ask-panel" ref={panel}>
+        <div className="ask-modes" role="group" aria-label="Which message to show">
+          <button type="button" aria-pressed={!safer} onClick={() => setSafer(false)}>
+            What people type
+          </button>
+          <button type="button" aria-pressed={safer} onClick={() => setSafer(true)}>
+            A safer way to ask
+          </button>
         </div>
+        <div aria-live="polite">
+          <Message text={safer ? job.safer : job.risky} safer={safer} />
+          <div className="ask-note">
+            <p className="ask-note-title">{safer ? 'Still your job' : 'What is wrong here'}</p>
+            <p>{safer ? job.still : job.why}</p>
+          </div>
+        </div>
+        <p className="ask-key">
+          Dark words should stay out. Green words are gaps you fill in yourself. All made up, not
+          real people or clients.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function UseCases() {
+  return (
+    <>
+      <PageTop title="Same work. Safer message.">
+        AI trouble often starts with what someone types. Pick a job, see a risky message, then see a
+        safer way to ask for the same thing.
+      </PageTop>
+
+      <section className="asks-section" aria-label="Examples">
+        <Asks />
       </section>
 
-      <section className="section-tight">
-        <div className="container uc-layout">
-          <aside className={`filters${panelOpen ? ' is-open' : ''}`} aria-label="Filter use cases">
-            <button
-              type="button"
-              className="filters-toggle"
-              aria-expanded={panelOpen}
-              aria-controls="filter-panel"
-              onClick={() => setPanelOpen((o) => !o)}
-            >
-              Filters{activeCount ? ` (${activeCount})` : ''}
-            </button>
-            <div id="filter-panel" className="filters-panel">
-              <label className="search">
-                <span className="sr-only">Search use cases</span>
-                <input
-                  type="search"
-                  placeholder="Search use cases"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              {GROUPS.map((g) => (
-                <fieldset key={g.key} className="fgroup">
-                  <legend>{g.label}</legend>
-                  {g.options.map((o) => {
-                    const checked = sel[g.key].includes(o);
-                    const count = useCases.filter(
-                      (u) => matches(u, sel, q, g.key) && optionValueMatches(u, g.key, o),
-                    ).length;
-                    return (
-                      <label key={o} className={`fopt${count === 0 && !checked ? ' is-empty' : ''}`}>
-                        <input type="checkbox" checked={checked} onChange={() => toggle(g.key, o)} />
-                        <span className="fopt-label">{o}</span>
-                        <motion.span
-                          key={count}
-                          className="fopt-count"
-                          initial={{ opacity: 0.3, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.25 }}
-                        >
-                          {count}
-                        </motion.span>
-                      </label>
-                    );
-                  })}
-                </fieldset>
-              ))}
-              <button type="button" className="link-btn" onClick={clear} disabled={!activeCount && !q}>
-                Clear all filters
-              </button>
-            </div>
-          </aside>
-
-          <div className="uc-results">
-            <p className="result-count" role="status" aria-live="polite">
-              Showing {visible.length} of {useCases.length} use cases
-            </p>
-            <LayoutGroup>
-              <motion.div className="uc-grid" layout>
-                <AnimatePresence initial={false} mode="popLayout">
-                  {visible.map((u) => (
-                    <UseCaseCard key={u.slug} u={u} animateLayout />
+      <section className="section section-tint" aria-labelledby="rule-h">
+        <div className="container">
+          <h2 id="rule-h" className="h2">
+            A simple rule for any other job
+          </h2>
+          <p className="home-intro">
+            Not sure if something can go into AI? Find it here. We write your own version of this
+            list as part of setup.
+          </p>
+          <div className="rules">
+            {rules.map((r) => (
+              <div key={r.title}>
+                <h3>{r.title}</h3>
+                <p>{r.note}</p>
+                <ul>
+                  {r.items.map((i) => (
+                    <li key={i}>{i}</li>
                   ))}
-                </AnimatePresence>
-              </motion.div>
-            </LayoutGroup>
-            <AnimatePresence>
-              {visible.length === 0 && (
-                <motion.div
-                  className="empty"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3, ease: EASE }}
-                >
-                  <p className="empty-title">Nothing matches those filters.</p>
-                  <p>Try removing one, or search for a different word.</p>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={clear}>
-                    Clear all filters
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+
+      <PageEnd
+        title="Which jobs does your team give to AI?"
+        text="The AI Safety Check finds out. Then we build examples like these around your own work."
+        button="Book an AI Safety Check"
+        href={mailto('AI Safety Check')}
+      />
     </>
   );
 }

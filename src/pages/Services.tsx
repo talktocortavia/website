@@ -1,127 +1,167 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import Arrow from '../components/Arrow';
-import { EASE, Magnetic, Reveal, Stagger, StaggerItem } from '../components/motion';
-import { capabilities, mailto } from '../data/site';
-import { useCases } from '../data/useCases';
+import type { ReactNode } from 'react';
+import { PageEnd, PageTop, RuledList } from '../components/Blocks';
+import { mailto } from '../data/site';
+
+const BOOK = mailto('AI Safety Check');
+
+type Tone = 'dark' | 'line' | 'sage';
+
+function Sheet({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="sheet">
+      <p className="sheet-title">{title}</p>
+      {children}
+      <p className="sheet-note">Made-up sample</p>
+    </div>
+  );
+}
+
+function Row({ label, value, tone }: { label: string; value: string; tone: Tone }) {
+  return (
+    <div className="sheet-row">
+      <span>{label}</span>
+      <span className={`chip chip-${tone}`}>{value}</span>
+    </div>
+  );
+}
+
+function Setting({ label, on }: { label: string; on: boolean }) {
+  return (
+    <div className="sheet-row">
+      <span>{label}</span>
+      <span className={`setting${on ? ' is-on' : ''}`}>{on ? 'On' : 'Off'}</span>
+    </div>
+  );
+}
+
+function Part({
+  title,
+  text,
+  get,
+  sheet,
+  tint,
+  children,
+}: {
+  title: string;
+  text: string;
+  get: string;
+  sheet: ReactNode;
+  tint?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <section className={`section${tint ? ' section-tint' : ''}`}>
+      <div className="container home-two home-two-mid">
+        <div>
+          <h2 className="h2">{title}</h2>
+          <p className="home-intro">{text}</p>
+          <p className="part-get">
+            <strong>You get:</strong> {get}
+          </p>
+          {children}
+        </div>
+        {sheet}
+      </div>
+    </section>
+  );
+}
+
+const DONT = [
+  { title: 'Sell you our own AI', text: 'You use tools you may already know. If you don’t need a paid plan, we will say so.' },
+  { title: 'Keep your business data', text: 'It stays in your systems and in the AI tools you choose. We may see some of it while we work, and we agree that in writing first.' },
+  { title: 'Watch your staff in secret', text: 'If you want usage checks, your people are told what is checked and why.' },
+  { title: 'Deep security testing or legal sign-off', text: 'We cover how your business uses AI. If you need a security firm or a lawyer, we will tell you.' },
+];
 
 export default function Services() {
   return (
     <>
-      <section className="page-head">
-        <div className="container">
-          <motion.p
-            className="eyebrow"
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: EASE }}
-          >
-            Services
-          </motion.p>
-          <Reveal as="div" y={26}>
-            <h1 className="h1">Six kinds of AI work. One way of working.</h1>
-            <p className="lead">
-              The use cases library shows the range of problems we take on. These are the building
-              blocks behind it, and every solution is shaped around your documents, your tools and
-              the way your team already works.
+      <PageTop title="Start with one check. Add only what you need.">
+        We do one thing: put your team’s AI use under control. It comes in four parts, in this
+        order, and you can stop after any of them.
+      </PageTop>
+
+      <Part
+        tint
+        title="AI Safety Check"
+        text="We talk to your teams, look at the AI tools they use, and tell you in plain language where you stand."
+        get="a written report with the risks in order, and a call to go through it. We agree the price and dates with you before we start."
+        sheet={
+          <Sheet title="Your report, page one">
+            <Row label="Client list pasted into a free app" value="Fix first" tone="dark" />
+            <Row label="Nine people using personal accounts" value="Fix first" tone="dark" />
+            <Row label="Sales replies sent without a check" value="Add a rule" tone="line" />
+            <Row label="Job ads drafted with AI" value="Fine" tone="sage" />
+          </Sheet>
+        }
+      >
+        <a className="btn btn-primary part-btn" href={BOOK}>
+          Book an AI Safety Check
+        </a>
+      </Part>
+
+      <Part
+        title="Setup"
+        text="We help you choose the right business plan, move people off personal logins, and switch on the settings that protect you."
+        get="company accounts in your company’s name, sensible settings, and a one-page AI policy."
+        sheet={
+          <Sheet title="Your company account">
+            <Setting label="Company logins for everyone" on />
+            <Setting label="Our content used to train AI" on={false} />
+            <Setting label="Access ends when someone leaves" on />
+            <Row label="How long chats are kept" value="Shortest allowed" tone="sage" />
+          </Sheet>
+        }
+      />
+
+      <Part
+        tint
+        title="Training by team"
+        text="Accounts, HR and sales each practise on their own kind of work, including when not to use AI."
+        get="a session for each team, and simple examples they can keep using."
+        sheet={
+          <Sheet title="Practice for accounts">
+            <p className="sheet-task">
+              A customer is 45 days late. Write the reminder with AI, without telling it who the
+              customer is or what they owe.
             </p>
-          </Reveal>
-          <ul className="chips chips-links" aria-label="Jump to a capability">
-            {capabilities.map((c) => (
-              <li key={c.id}>
-                <motion.a href={`#${c.id}`} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
-                  {c.title}
-                </motion.a>
-              </li>
-            ))}
-          </ul>
+            <p className="sheet-tip">
+              Then fill in the name, amount and date yourself, and check them against the ledger
+              before you send it.
+            </p>
+          </Sheet>
+        }
+      />
+
+      <Part
+        title="Monthly care"
+        text="AI tools and teams both change. We check how the tools are used and fix what has slipped."
+        get="a short note each month: what we found, what we fixed, and what needs your decision."
+        sheet={
+          <Sheet title="Your monthly note">
+            <Row label="Paid seats nobody used" value="4" tone="line" />
+            <Row label="People who left and still had access" value="1, now closed" tone="sage" />
+            <Row label="New tool sales asked for" value="Allowed, with a rule" tone="sage" />
+            <Row label="A tool changed its terms" value="What it means for you" tone="line" />
+          </Sheet>
+        }
+      />
+
+      <section className="section section-tint" aria-labelledby="dont-h">
+        <div className="container home-two">
+          <h2 id="dont-h" className="h2">
+            What we don’t do
+          </h2>
+          <RuledList items={DONT} />
         </div>
       </section>
 
-      <section className="section-tight">
-        <div className="container">
-          {capabilities.map((c) => {
-            const related = useCases.filter((u) => u.ai === c.ai);
-            return (
-              <article key={c.id} id={c.id} className="svc">
-                <Reveal className="svc-head">
-                  <span className="svc-n">{c.number}</span>
-                  <h2 className="h2 svc-title">{c.title}</h2>
-                  <p className="lead-sm">{c.blurb}</p>
-                </Reveal>
-                <div className="svc-body">
-                  <Reveal delay={0.08}>
-                    <p className="prose">{c.detail}</p>
-                  </Reveal>
-                  <div className="svc-cols">
-                    <Reveal delay={0.12}>
-                      <h3 className="mini-h">What it includes</h3>
-                      <ul className="dash-list">
-                        {c.includes.map((f) => (
-                          <li key={f}>{f}</li>
-                        ))}
-                      </ul>
-                    </Reveal>
-                    <Reveal delay={0.18}>
-                      <h3 className="mini-h">Where it helps</h3>
-                      <ul className="dash-list">
-                        {c.helps.map((f) => (
-                          <li key={f}>{f}</li>
-                        ))}
-                      </ul>
-                    </Reveal>
-                  </div>
-                  <Reveal delay={0.1} className="svc-uc">
-                    <h3 className="mini-h">Example use cases</h3>
-                    <ul className="svc-uc-list">
-                      {related.slice(0, 4).map((u) => (
-                        <li key={u.slug}>
-                          <Link to={`/use-cases/${u.slug}/`}>{u.title}</Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link className="text-link" to={`/use-cases/?type=${encodeURIComponent(c.ai)}`}>
-                      See all {related.length} <Arrow />
-                    </Link>
-                  </Reveal>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="cta" aria-labelledby="custom-h">
-        <div className="container cta-inner">
-          <Stagger gap={0.1}>
-            <StaggerItem>
-              <h2 id="custom-h" className="cta-title">
-                Not on the list? Ask anyway.
-              </h2>
-            </StaggerItem>
-            <StaggerItem>
-              <p className="cta-text">
-                Many of our best conversations start with a problem nobody has a name for yet. Send
-                us a few lines about it and we will tell you honestly whether AI can help.
-              </p>
-            </StaggerItem>
-            <StaggerItem>
-              <div className="actions">
-                <Magnetic>
-                  <a className="btn btn-light" href={mailto('A custom AI solution')}>
-                    Email us <Arrow />
-                  </a>
-                </Magnetic>
-                <Magnetic>
-                  <Link className="btn btn-outline-light" to="/use-cases/">
-                    Browse use cases
-                  </Link>
-                </Magnetic>
-              </div>
-            </StaggerItem>
-          </Stagger>
-        </div>
-      </section>
+      <PageEnd
+        title="Not sure you need any of this?"
+        text="Tell us how many people you have and which AI tools you think they use. We will tell you honestly whether a check is worth it."
+        button="Email us"
+        href={BOOK}
+      />
     </>
   );
 }

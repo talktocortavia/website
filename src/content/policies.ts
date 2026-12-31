@@ -1,3 +1,4 @@
+import { oldUseCaseSlugs } from '../data/useCases';
 import financetrail from './privacy/financetrail.html?raw';
 import inventory from './privacy/inventory.html?raw';
 import appwall from './privacy/appwall.html?raw';
@@ -50,6 +51,7 @@ export function getPolicy(slug: string): Policy | undefined {
 
 /** Old URLs that must keep working: they redirect to the current page. */
 export const redirects: { from: string; to: string }[] = [
+  ...oldUseCaseSlugs.map((slug) => ({ from: `/use-cases/${slug}`, to: '/use-cases/' })),
   { from: '/familycfo/privacy', to: '/financetrail/privacy' },
   { from: '/tilewarehouse/privacy', to: '/inventory/privacy' },
   { from: '/privacy', to: '/appwall/privacy' },
