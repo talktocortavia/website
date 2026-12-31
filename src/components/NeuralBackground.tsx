@@ -43,9 +43,10 @@ const CONTENT = '#main :is(h1, h2, h3, p, svg, button, .btn, li, .sheet, .boss, 
 /**
  * A quiet network of slowly drifting nodes behind the top section of a page; everything below
  * is plain. It stays in the open space: nodes and links fade out near words and pictures. It
- * pauses when out of sight, and draws a still frame when the visitor prefers reduced motion.
+ * pauses when out of sight. With `inside`, it fills its parent (the dark homepage hero) instead,
+ * in light green. It draws a still frame when the visitor prefers reduced motion.
  */
-export default function NeuralBackground() {
+export default function NeuralBackground({ inside = false }: { inside?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
 
@@ -63,10 +64,13 @@ export default function NeuralBackground() {
     let raf = 0;
     let last = 0;
 
+    const rgb = inside ? '166, 219, 166' : '26, 106, 26';
+    const height = () => Math.round(inside ? canvas.parentElement!.offsetHeight : heroEnd());
+
     const build = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
-      h = Math.round(heroEnd());
+      h = height();
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
@@ -93,7 +97,7 @@ export default function NeuralBackground() {
 
     const measure = () => {
       const range = document.createRange();
-      const top = window.scrollY;
+      const top = -canvas.getBoundingClientRect().top;
       boxes = [];
       document.querySelectorAll(CONTENT).forEach((el) => {
         // For text, the words themselves rather than the full width of the block.
@@ -118,7 +122,7 @@ export default function NeuralBackground() {
     const draw = (time: number, dt: number) => {
       if (time - measured > 400 || dt === 0) {
         // The page may have changed under us: another route, or a new layout.
-        if (Math.abs(heroEnd() - h) > 1) build();
+        if (Math.abs(height() - h) > 1) build();
         measure();
         measured = time;
       }
@@ -161,7 +165,7 @@ export default function NeuralBackground() {
       });
       ctx.lineWidth = 1;
       links.forEach(({ a, b, alpha }) => {
-        ctx.strokeStyle = `rgba(34, 139, 34, ${alpha * 0.32})`;
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.32})`;
         ctx.beginPath();
         ctx.moveTo(pos[a].x, pos[a].y);
         ctx.lineTo(pos[b].x, pos[b].y);
@@ -177,7 +181,7 @@ export default function NeuralBackground() {
         if (!link || p.t >= 1) return false;
         const x = pos[p.a].x + (pos[p.b].x - pos[p.a].x) * p.t;
         const y = pos[p.a].y + (pos[p.b].y - pos[p.a].y) * p.t;
-        ctx.fillStyle = `rgba(26, 106, 26, ${Math.sin(p.t * Math.PI) * link.alpha * 0.7})`;
+        ctx.fillStyle = `rgba(${rgb}, ${Math.sin(p.t * Math.PI) * link.alpha * 0.7})`;
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, Math.PI * 2);
         ctx.fill();
@@ -185,7 +189,7 @@ export default function NeuralBackground() {
       });
 
       nodes.forEach((n, i) => {
-        ctx.fillStyle = `rgba(26, 106, 26, ${n.show * (0.35 + n.depth * 0.25)})`;
+        ctx.fillStyle = `rgba(${rgb}, ${n.show * (0.35 + n.depth * 0.25)})`;
         ctx.beginPath();
         ctx.arc(pos[i].x, pos[i].y, n.r, 0, Math.PI * 2);
         ctx.fill();
@@ -235,7 +239,7 @@ export default function NeuralBackground() {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [reduce]);
+  }, [reduce, inside]);
 
   return <canvas ref={ref} className="neural" aria-hidden="true" />;
 }

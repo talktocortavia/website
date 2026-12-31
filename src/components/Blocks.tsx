@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Words } from './motion';
 
 /** A list with a rule above each entry. */
 export function RuledList({ items }: { items: { title: string; text: string }[] }) {
@@ -19,7 +20,7 @@ export function PageTop({ title, children }: { title: string; children: ReactNod
   return (
     <section className="top">
       <div className="container">
-        <h1 className="top-title">{title}</h1>
+        <h1 className="top-title"><Words text={title} load /></h1>
         <p className="top-lead">{children}</p>
       </div>
     </section>

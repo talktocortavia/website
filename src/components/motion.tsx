@@ -1,4 +1,4 @@
-import { useRef, type ElementType, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import {
   motion,
   useMotionValue,
@@ -120,5 +120,38 @@ export function Magnetic({ children, strength = 0.28 }: { children: ReactNode; s
     >
       {children}
     </motion.div>
+  );
+}
+
+/** A heading whose words fade in one after another. `load` starts at once, in CSS; otherwise it waits to be seen. */
+export function Words({ text, load = false }: { text: string; load?: boolean }) {
+  const words = text.split(' ');
+  return (
+    <>
+      {words.map((w, i) => {
+        const gap = i < words.length - 1 ? ' ' : '';
+        return load ? (
+          <span key={i}>
+            <span className="word-in" style={{ '--i': i } as CSSProperties}>
+              {w}
+            </span>
+            {gap}
+          </span>
+        ) : (
+          <span key={i}>
+            <motion.span
+              className="word-seen"
+              initial={{ opacity: 0, y: '0.35em', filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+              transition={{ duration: 0.7, delay: i * 0.06, ease: EASE }}
+            >
+              {w}
+            </motion.span>
+            {gap}
+          </span>
+        );
+      })}
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import Logo from './Logo';
 import { Magnetic } from './motion';
@@ -7,6 +7,7 @@ import { mailto } from '../data/site';
 
 const links = [
   { to: '/', label: 'Home' },
+  { to: '/#products', label: 'Products' },
   { to: '/services/', label: 'Services' },
   { to: '/use-cases/', label: 'Use cases' },
   { to: '/about/', label: 'About' },
@@ -18,10 +19,14 @@ export default function Header() {
   const [mobile, setMobile] = useState(false);
   const { pathname } = useLocation();
   const { scrollY } = useScroll();
+  // On the homepage the header sits on the dark hero until the page slides over it.
+  const [pastHero, setPastHero] = useState(false);
+  const onHero = pathname === '/' && !pastHero && !open;
 
   // Slide away when scrolling down, come back on any scroll up.
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
+    setPastHero(y > window.innerHeight - 72);
     if (y < 120) setHidden(false);
     else if (y > prev + 4) setHidden(true);
     else if (y < prev - 4) setHidden(false);
@@ -45,12 +50,12 @@ export default function Header() {
 
   return (
     <motion.header
-      className="site-header"
+      className={`site-header${onHero ? ' on-hero' : ''}`}
       animate={{ y: hidden && !open ? '-100%' : '0%' }}
       transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
     >
       <div className="container header-inner">
-        <Logo />
+        <Logo light={onHero} />
         <nav id="primary-nav" className={`nav${open ? ' is-open' : ''}`} aria-label="Primary">
           {links.map((l, i) => (
             <motion.div
@@ -60,6 +65,11 @@ export default function Header() {
               animate={showLinks ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: 0.4, delay: mobile && open ? 0.06 * i + 0.05 : 0 }}
             >
+              {l.to.includes('#') ? (
+                <Link to={l.to} className="nav-link" onClick={() => setOpen(false)}>
+                  {l.label}
+                </Link>
+              ) : (
               <NavLink to={l.to} end={l.to === '/'} className="nav-link">
                 {({ isActive }) => (
                   <>
@@ -74,6 +84,7 @@ export default function Header() {
                   </>
                 )}
               </NavLink>
+              )}
             </motion.div>
           ))}
           <motion.div

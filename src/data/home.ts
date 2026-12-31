@@ -91,7 +91,7 @@ export const afterCheck = [
 ];
 
 export const dataPromises = [
-  { title: 'We don’t sell our own AI', text: 'You use tools you may already know, in accounts that belong to your company.' },
+  { title: 'We don’t sell you a chatbot of our own', text: 'You use tools you may already know, in accounts that belong to your company.' },
   { title: 'We don’t store your business data', text: 'It stays in your own systems and in the AI tools you choose. Our report describes the kinds of data involved, not the data itself.' },
   { title: 'We may see some of it while we work', text: 'Checking settings or sitting with a team can mean seeing real files or chats. You decide what we can open, we agree it in writing first, and our access ends when the work does.' },
 ];

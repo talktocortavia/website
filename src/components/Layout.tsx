@@ -52,7 +52,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <ScrollProgress />
-      {!policy && <NeuralBackground />}
+      {!policy && pathname !== '/' && <NeuralBackground />}
       <Header />
       <AnimatePresence
         mode="wait"
