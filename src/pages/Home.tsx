@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { RuledList } from '../components/Blocks';
 import {
@@ -95,10 +94,10 @@ function Hero() {
   const gone = useTransform(scrollY, (y) =>
     typeof window === 'undefined' ? 0 : Math.min(1, y / window.innerHeight),
   );
-  const opacity = useTransform(gone, [0.15, 0.75], [1, 0]);
+  const opacity = useTransform(gone, [0.08, 0.6], [1, 0]);
   const scale = useTransform(gone, [0, 1], [1, 0.88]);
-  const y = useTransform(gone, [0, 1], [0, -90]);
-  const filter = useTransform(gone, [0.1, 0.8], ['blur(0px)', 'blur(10px)']);
+  const y = useTransform(scrollY, (v) => v * -0.62);
+  const filter = useTransform(gone, [0.12, 0.65], ['blur(0px)', 'blur(10px)']);
   return (
     <section className="stage">
       <NeuralBackground inside />
@@ -265,11 +264,10 @@ function Products() {
                 <Words text={p.line} />
               </h3>
               <p className="product-text">{p.text}</p>
-              <Link to={`/${p.slug}/privacy`}>Read its privacy policy</Link>
             </div>
             <Reveal y={90} className="product-device">
               {p.device}
-              <p className="product-note">Illustration, not a real screen</p>
+              <p className="product-note">Drawn from the app’s design, with made-up data</p>
             </Reveal>
           </div>
         </article>

@@ -76,12 +76,7 @@ const pages = allPages();
 for (const meta of pages) {
   const html = page(meta, meta.path);
   if (meta.path === '/') write('index.html', html);
-  else if (meta.path.endsWith('/')) write(`${meta.path}index.html`.replace(/^\//, ''), html);
-  else {
-    // e.g. /financetrail/privacy: serve it with and without a trailing slash
-    write(`${meta.path}.html`.replace(/^\//, ''), html);
-    write(`${meta.path}/index.html`.replace(/^\//, ''), html);
-  }
+  else write(`${meta.path}index.html`.replace(/^\//, ''), html);
 }
 
 write('404.html', page(NOT_FOUND, '/page-not-found'));
