@@ -13,7 +13,7 @@ const HOME: PageMeta = {
   path: '/',
   title: `${SITE.name} — ${SITE.tagline}`,
   description:
-    'Cortavia is an online AI solutions company. We help businesses find where AI genuinely helps, then build it to fit how they already work.',
+    'Cortavia helps owner-run businesses in India use ChatGPT, Claude, Gemini and Copilot with the right accounts, clear rules and regular checks. Start with an AI Safety Check.',
 };
 
 const STATIC_PAGES: PageMeta[] = [

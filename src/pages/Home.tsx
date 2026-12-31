@@ -1,333 +1,220 @@
-import { Fragment, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { SITE, mailto } from '../data/site';
 import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  useReducedMotion,
-} from 'motion/react';
-import heroMark from '../assets/mark-960.webp';
-import Arrow from '../components/Arrow';
-import UseCaseCard from '../components/UseCaseCard';
-import { EASE, Magnetic, Reveal, Stagger, StaggerItem } from '../components/motion';
-import { featuredSlugs, getUseCase, useCases, type UseCase } from '../data/useCases';
-import { SITE, capabilities, mailto, principles, steps, techStack } from '../data/site';
+  CHOICES,
+  TEAMS,
+  afterCheck,
+  checkQuestions,
+  controls,
+  dataPromises,
+  questions,
+  situations,
+} from '../data/home';
 
-const featured = featuredSlugs
-  .map((s) => getUseCase(s))
-  .filter((u): u is UseCase => Boolean(u));
+const BOOK = mailto('AI Safety Check');
 
-function Words({
-  children,
-  delay = 0,
-  className = '',
-}: {
-  children: string;
-  delay?: number;
-  className?: string;
-}) {
-  return (
-    <>
-      {children.split(' ').map((w, i) => (
-        <Fragment key={i}>
-          <span className={`word-mask ${className}`}>
-            <motion.span
-              className="word"
-              initial={{ y: '110%' }}
-              animate={{ y: '0%' }}
-              transition={{ duration: 0.8, delay: delay + i * 0.07, ease: EASE }}
-            >
-              {w}
-            </motion.span>
-          </span>{' '}
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-function HeroMark() {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const rx = useSpring(useTransform(py, [-1, 1], [6, -6]), { stiffness: 120, damping: 18 });
-  const ry = useSpring(useTransform(px, [-1, 1], [-8, 8]), { stiffness: 120, damping: 18 });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const scrollY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+function BossGame() {
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState<number | null>(null);
+  const now = situations[index];
+  const go = (i: number) => {
+    setIndex(i);
+    setChoice(null);
+  };
+  const ours = CHOICES[now.answer].toLowerCase();
 
   return (
-    <motion.div
-      ref={ref}
-      className="hero-mark"
-      aria-hidden="true"
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1, delay: 0.25, ease: EASE }}
-      style={{ y: reduce ? 0 : scrollY, rotateX: reduce ? 0 : rx, rotateY: reduce ? 0 : ry, perspective: 900 }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse' || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        px.set(((e.clientX - r.left) / r.width) * 2 - 1);
-        py.set(((e.clientY - r.top) / r.height) * 2 - 1);
-      }}
-      onPointerLeave={() => {
-        px.set(0);
-        py.set(0);
-      }}
-    >
-      <motion.img
-        src={heroMark}
-        width={960}
-        height={960}
-        alt=""
-        animate={reduce ? undefined : { y: [0, -12, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-      />
-    </motion.div>
-  );
-}
-
-function StepsLine() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] });
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  return (
-    <div ref={ref} className="steps-track" aria-hidden="true">
-      <motion.div className="steps-line" style={{ scaleX }} />
+    <div className="boss">
+      <h2 className="boss-title">You’re the boss. Would you allow this?</h2>
+      <div className="boss-teams" role="group" aria-label="Choose a team">
+        {TEAMS.map((name, t) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={t === now.team}
+            onClick={() => go(situations.findIndex((s) => s.team === t))}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="boss-scene">{now.text}</p>
+      <div className="boss-choices" role="group" aria-label="Your decision">
+        {CHOICES.map((name, c) => (
+          <button key={name} type="button" aria-pressed={c === choice} onClick={() => setChoice(c)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="boss-answer" aria-live="polite">
+        <p className="boss-verdict">
+          {choice === null
+            ? 'Make the call.'
+            : choice === now.answer
+              ? `We’d say the same: ${ours}.`
+              : `We’d say: ${ours}.`}
+        </p>
+        <p>{choice === null ? 'Pick an answer and see what we would do.' : now.why}</p>
+      </div>
+      <button type="button" className="boss-next" onClick={() => go((index + 1) % situations.length)}>
+        Try the next one
+      </button>
+      <p className="boss-note">Made-up situations, not real people or clients.</p>
     </div>
+  );
+}
+
+function RuledList({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <ul className="ruled">
+      {items.map((i) => (
+        <li key={i.title}>
+          <h3>{i.title}</h3>
+          <p>{i.text}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <motion.p
-              className="eyebrow"
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, ease: EASE }}
-            >
-              Online AI solutions company
-            </motion.p>
-            <h1 className="hero-title">
-              <Words delay={0.1}>AI that</Words>
-              <span className="hl-group">
-                <Words delay={0.3} className="hl">
-                  earns its place
-                </Words>
-                <motion.span
-                  className="hl-line"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
-                />
-              </span>{' '}
-              <Words delay={0.5}>in your business.</Words>
-            </h1>
-            <motion.p
-              className="lead"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.75, ease: EASE }}
-            >
-              Cortavia helps teams find the places where AI genuinely helps, then builds it to fit
-              how they already work. No jargon, and no AI for its own sake.
-            </motion.p>
-            <motion.div
-              className="actions"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.9, ease: EASE }}
-            >
-              <Magnetic>
-                <Link className="btn btn-primary" to="/use-cases/">
-                  Explore use cases <Arrow />
-                </Link>
-              </Magnetic>
-              <Magnetic>
-                <a className="btn btn-ghost" href={mailto('Enquiry from cortavia.in')}>
-                  Talk to us
-                </a>
-              </Magnetic>
-            </motion.div>
+      <section className="home-hero">
+        <div className="container home-two home-two-mid">
+          <div>
+            <h1 className="home-title">We put your team’s AI use under control</h1>
+            <p className="lead">
+              ChatGPT, Claude, Gemini and Copilot are already good tools. Cortavia helps owner-run
+              businesses in India use them with the right accounts, clear rules and regular checks.
+            </p>
+            <div className="actions">
+              <a className="btn btn-primary" href={BOOK}>
+                Book an AI Safety Check
+              </a>
+              <a className="btn btn-ghost" href="#control">
+                See what we control
+              </a>
+            </div>
           </div>
-          <HeroMark />
-        </div>
-        <div className="container">
-          <Stagger as="ul" className="ledger" gap={0.12}>
-            <StaggerItem as="li">
-              <span className="ledger-k">Remote-first</span>
-              <span className="ledger-v">We work with clients online, wherever they are.</span>
-            </StaggerItem>
-            <StaggerItem as="li">
-              <span className="ledger-k">Fits your tools</span>
-              <span className="ledger-v">Built around the systems and documents you already use.</span>
-            </StaggerItem>
-            <StaggerItem as="li">
-              <span className="ledger-k">People in the loop</span>
-              <span className="ledger-v">Important decisions stay with the people responsible.</span>
-            </StaggerItem>
-          </Stagger>
+          <BossGame />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="what-we-do">
-        <div className="container split">
-          <div className="split-head">
-            <p className="eyebrow">What we do</p>
-            <h2 id="what-we-do" className="h2">
-              Six kinds of AI work, one way of working.
+      <section id="check" className="section section-tint home-anchor" aria-labelledby="check-h">
+        <div className="container home-two">
+          <div>
+            <h2 id="check-h" className="h2">
+              Start with the AI Safety Check
             </h2>
-            <p className="muted">
-              Each one starts from a real piece of work in your organisation. The use cases library
-              shows the range; these are the building blocks behind it.
+            <p className="home-intro">
+              A short review of how your business uses AI today. We talk to your teams, look at the
+              tools they use, and tell you in plain language where you stand.
+            </p>
+            <p className="home-get">
+              You get a written report and a call to go through it. We agree the price and dates
+              with you before we start.
+            </p>
+            <a className="btn btn-primary" href={BOOK}>
+              Book an AI Safety Check
+            </a>
+          </div>
+          <RuledList items={checkQuestions} />
+        </div>
+      </section>
+
+      <section id="control" className="section home-anchor" aria-labelledby="control-h">
+        <div className="container">
+          <h2 id="control-h" className="h2">
+            What “under control” means
+          </h2>
+          <p className="home-intro">
+            Five things we set up in the tools you choose, including what each one can’t do.
+          </p>
+          <ul className="controls">
+            {controls.map((c) => (
+              <li key={c.title}>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <p className="controls-note">
+                  <strong>Good to know:</strong> {c.note}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section section-tint" aria-labelledby="after-h">
+        <div className="container home-two">
+          <div>
+            <h2 id="after-h" className="h2">
+              What happens after the check
+            </h2>
+            <p className="home-intro">
+              You can stop after the report and fix things yourself. If you want us to carry on,
+              this is the order we work in.
             </p>
           </div>
-          <ol className="rows">
-            {capabilities.map((c) => {
-              const n = useCases.filter((u) => u.ai === c.ai).length;
-              return (
-                <Reveal as="li" key={c.id} className="row">
-                  <span className="row-n">{c.number}</span>
-                  <div className="row-body">
-                    <h3 className="row-title">{c.title}</h3>
-                    <p>{c.blurb}</p>
-                    <p className="row-count">{n} use cases</p>
-                  </div>
-                  <Link
-                    className="row-link"
-                    to={`/services/#${c.id}`}
-                    aria-label={`Read about ${c.title}`}
-                  >
-                    <Arrow />
-                  </Link>
-                </Reveal>
-              );
-            })}
+          <ol className="trace">
+            {afterCheck.map((s) => (
+              <li key={s.title}>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
 
-      <section className="section section-tint" aria-labelledby="how-we-work">
-        <div className="container">
-          <p className="eyebrow">How we work</p>
-          <h2 id="how-we-work" className="h2 narrow">
-            Small steps, shown early, handed over properly.
+      <section id="data" className="section home-anchor" aria-labelledby="data-h">
+        <div className="container home-two">
+          <h2 id="data-h" className="h2">
+            What we see, and what we don’t keep
           </h2>
-          <StepsLine />
-          <Stagger as="ol" className="steps" gap={0.14}>
-            {steps.map((s) => (
-              <StaggerItem as="li" key={s.n} className="step">
-                <span className="step-n">{s.n}</span>
-                <h3 className="step-title">{s.title}</h3>
-                <p>{s.text}</p>
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <RuledList items={dataPromises} />
         </div>
       </section>
 
-      <section className="band" aria-labelledby="use-cases-h">
-        <div className="container">
-          <div className="band-head">
-            <div>
-              <p className="eyebrow eyebrow-light">Use cases</p>
-              <h2 id="use-cases-h" className="h2">
-                Where AI actually helps.
-              </h2>
-            </div>
-            <p className="band-note">
-              A library of {useCases.length} illustrative examples across industries and functions.
-              They show what is possible. They are not client results.
+      <section className="section section-tint" aria-labelledby="questions-h">
+        <div className="container home-two">
+          <h2 id="questions-h" className="h2">
+            Questions owners ask
+          </h2>
+          <RuledList items={questions} />
+        </div>
+      </section>
+
+      <section id="who" className="section home-anchor" aria-labelledby="who-h">
+        <div className="container home-two">
+          <h2 id="who-h" className="h2">
+            Who you’ll work with
+          </h2>
+          <div>
+            <h3 className="who-name">Suresh Suthar</h3>
+            <p className="muted">Founder and CEO</p>
+            <p className="home-intro">
+              Suresh has led Cortavia since 2022, and holds a master’s degree in data science and a
+              bachelor’s honours degree in mathematics.
+            </p>
+            <p className="who-contact">
+              We work fully online. You can write to us at <a href={mailto()}>{SITE.email}</a>.
             </p>
           </div>
-          <Stagger className="uc-grid uc-grid-band" gap={0.1}>
-            {featured.map((u) => (
-              <StaggerItem key={u.slug} className="uc-cell">
-                <UseCaseCard u={u} dark />
-              </StaggerItem>
-            ))}
-          </Stagger>
-          <div className="band-foot">
-            <Link className="btn btn-light" to="/use-cases/">
-              Browse all {useCases.length} use cases <Arrow />
-            </Link>
-          </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="principles-h">
-        <div className="container split">
-          <div className="split-head">
-            <p className="eyebrow">How we think</p>
-            <h2 id="principles-h" className="h2">
-              We would rather tell you AI is not the answer than sell you one that is.
-            </h2>
-          </div>
-          <Stagger as="dl" className="principles" gap={0.1}>
-            {principles.map((p) => (
-              <StaggerItem key={p.title} className="principle">
-                <dt>{p.title}</dt>
-                <dd>{p.text}</dd>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      <section className="section section-tint" aria-labelledby="tech-h">
+      <section className="home-end" aria-labelledby="end-h">
         <div className="container">
-          <p className="eyebrow">Technology foundations</p>
-          <h2 id="tech-h" className="h2 narrow">
-            Built with the frontier AI stack.
-          </h2>
-          <p className="muted tech-intro">
-            We combine leading open-source agent frameworks with the best proprietary models, and
-            choose per project rather than by habit.
-          </p>
-          <Stagger as="ul" className="tech-grid" gap={0.07}>
-            {techStack.map((t) => (
-              <StaggerItem as="li" key={t.id} className="tech-item">
-                <motion.div className="tech-card" whileHover={{ y: -5 }} transition={{ duration: 0.2 }}>
-                  <span className="tech-logo">
-                    <img src={`/images/tech/${t.id}.webp`} alt="" loading="lazy" width={44} height={44} />
-                  </span>
-                  <h3 className="tech-name">{t.name}</h3>
-                  <span className="tech-cat">{t.category}</span>
-                  <p className="tech-desc">{t.desc}</p>
-                </motion.div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      <section className="cta" aria-labelledby="cta-h">
-        <div className="container cta-inner">
-          <h2 id="cta-h" className="cta-title">
-            Have a process in mind?
-          </h2>
-          <p className="cta-text">
-            Tell us what takes too long, or goes wrong too often. We will tell you honestly whether
-            AI can help.
-          </p>
-          <div className="actions">
-            <Magnetic>
-              <a className="btn btn-light" href={mailto('A process I would like to look at')}>
-                Email {SITE.email}
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <Link className="btn btn-outline-light" to="/services/">
-                See our services
-              </Link>
-            </Magnetic>
+          <h2 id="end-h">{SITE.tagline}</h2>
+          <div className="home-end-row">
+            <p>
+              Tell us how many people you have and which AI tools you think they use. We will reply
+              by email with what a check would look like.
+            </p>
+            <a className="btn home-end-btn" href={BOOK}>
+              Book an AI Safety Check
+            </a>
           </div>
         </div>
       </section>

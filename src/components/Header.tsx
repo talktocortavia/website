@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
 import Logo from './Logo';
 import { Magnetic } from './motion';
@@ -7,10 +7,9 @@ import { mailto } from '../data/site';
 
 const links = [
   { to: '/', label: 'Home' },
-  { to: '/use-cases/', label: 'Use cases' },
-  { to: '/services/', label: 'Services' },
+  { to: '/#check', label: 'AI Safety Check' },
+  { to: '/#control', label: 'What we control' },
   { to: '/about/', label: 'About' },
-  { to: '/careers/', label: 'Careers' },
 ];
 
 export default function Header() {
@@ -61,20 +60,26 @@ export default function Header() {
               animate={showLinks ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               transition={{ duration: 0.4, delay: mobile && open ? 0.06 * i + 0.05 : 0 }}
             >
-              <NavLink to={l.to} end={l.to === '/'} className="nav-link">
-                {({ isActive }) => (
-                  <>
-                    {l.label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="nav-underline"
-                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                      />
-                    )}
-                  </>
-                )}
-              </NavLink>
+              {l.to.includes('#') ? (
+                <Link to={l.to} className="nav-link" onClick={() => setOpen(false)}>
+                  {l.label}
+                </Link>
+              ) : (
+                <NavLink to={l.to} end={l.to === '/'} className="nav-link">
+                  {({ isActive }) => (
+                    <>
+                      {l.label}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-underline"
+                          className="nav-underline"
+                          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              )}
             </motion.div>
           ))}
           <motion.div
