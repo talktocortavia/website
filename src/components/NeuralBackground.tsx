@@ -7,7 +7,7 @@ interface Node {
   vx: number;
   vy: number;
   r: number;
-  depth: number; // 0.4 (far) to 1 (near): drives scroll parallax and size
+  depth: number; // 0.4 (far) to 1 (near): drives size and strength
   show: number; // 0 near words and pictures, 1 in open space; eased so nodes never blink
 }
 
@@ -20,7 +20,7 @@ interface Pulse {
 interface Box {
   left: number;
   right: number;
-  top: number; // in page coordinates, so scrolling does not need a new measurement
+  top: number; // in page coordinates, like the canvas
   bottom: number;
 }
 
@@ -31,12 +31,19 @@ const SPEED = 0.07; // drift, in pixels per frame
 const CLEAR = 20; // nothing is drawn this close to words or pictures
 const FADE = 70; // and it is back to full strength this much further out
 const MAX_PULSES = 2;
+/** The top section ends here: where the homepage story starts, or at the end of the page's title block. */
+const heroEnd = () => {
+  const story = document.querySelector('#main .story');
+  if (story) return story.getBoundingClientRect().top + window.scrollY;
+  const top = document.querySelector('#main .top, #main .page-head');
+  return top ? top.getBoundingClientRect().bottom + window.scrollY : 0;
+};
 const CONTENT = '#main :is(h1, h2, h3, p, svg, button, .btn, li, .sheet, .boss, .ask-panel)';
 
 /**
- * A quiet, fixed network of slowly drifting nodes behind the page. It stays in the open space:
- * nodes and links fade out near words and pictures. It pauses when the tab is hidden, and
- * draws a still frame when the visitor prefers reduced motion.
+ * A quiet network of slowly drifting nodes behind the top section of a page; everything below
+ * is plain. It stays in the open space: nodes and links fade out near words and pictures. It
+ * pauses when out of sight, and draws a still frame when the visitor prefers reduced motion.
  */
 export default function NeuralBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -59,7 +66,7 @@ export default function NeuralBackground() {
     const build = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
-      h = window.innerHeight;
+      h = Math.round(heroEnd());
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
@@ -110,13 +117,13 @@ export default function NeuralBackground() {
 
     const draw = (time: number, dt: number) => {
       if (time - measured > 400 || dt === 0) {
+        // The page may have changed under us: another route, or a new layout.
+        if (Math.abs(heroEnd() - h) > 1) build();
         measure();
         measured = time;
       }
-      const scroll = window.scrollY;
-      const near = boxes
-        .filter((b) => b.bottom > scroll - 100 && b.top < scroll + h + 100)
-        .map((b) => ({ ...b, top: b.top - scroll, bottom: b.bottom - scroll }));
+      if (!h || window.scrollY > h) return;
+      const near = boxes.filter((b) => b.top < h + 100);
 
       ctx.clearRect(0, 0, w, h);
       const pos = nodes.map((n) => {
@@ -124,8 +131,10 @@ export default function NeuralBackground() {
         n.y += n.vy * dt;
         if (n.x < -20) n.x = w + 20;
         else if (n.x > w + 20) n.x = -20;
-        const y = (((n.y - scroll * 0.05 * n.depth) % h) + h) % h;
-        const target = open(n.x, y, near) * Math.min(1, y / 60, (h - y) / 60);
+        if (n.y < -20) n.y = h + 20;
+        else if (n.y > h + 20) n.y = -20;
+        const y = n.y;
+        const target = open(n.x, y, near) * Math.max(0, Math.min(1, y / 60, (h - y) / 60));
         n.show = dt ? n.show + (target - n.show) * Math.min(1, 0.12 * dt) : target;
         return { x: n.x, y };
       });
@@ -208,12 +217,9 @@ export default function NeuralBackground() {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         // Phones resize when the address bar hides: keep the same nodes unless the width changed.
-        if (window.innerWidth !== w || Math.abs(window.innerHeight - h) > 150) build();
+        if (window.innerWidth !== w) build();
         if (reduce) draw(0, 0);
       }, 150);
-    };
-    const onScroll = () => {
-      if (reduce) draw(0, 0);
     };
     const onVisibility = () => (document.hidden ? stop() : start());
     // With reduced motion there is no loop, so redraw when a page change alters the layout.
@@ -221,14 +227,12 @@ export default function NeuralBackground() {
     layout.observe(document.body);
 
     window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       stop();
       layout.disconnect();
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [reduce]);
