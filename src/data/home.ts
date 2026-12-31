@@ -84,18 +84,6 @@ export const controls = [
   },
 ];
 
-export const afterCheck = [
-  { title: 'Setup', text: 'We put the accounts, settings, access and policy in place, in your company’s name.' },
-  { title: 'Training by team', text: 'Accounts, HR and sales each practise on their own kind of work, including when not to use AI.' },
-  { title: 'Monthly care', text: 'We check how the tools are used, fix what has slipped, and tell you when a tool changes its terms.' },
-];
-
-export const dataPromises = [
-  { title: 'We don’t sell you a chatbot of our own', text: 'You use tools you may already know, in accounts that belong to your company.' },
-  { title: 'We don’t store your business data', text: 'It stays in your own systems and in the AI tools you choose. Our report describes the kinds of data involved, not the data itself.' },
-  { title: 'We may see some of it while we work', text: 'Checking settings or sitting with a team can mean seeing real files or chats. You decide what we can open, we agree it in writing first, and our access ends when the work does.' },
-];
-
 export const questions = [
   { title: 'Why not just buy a business plan ourselves?', text: 'You can, and for a small team that may be enough. We help with the parts a plan doesn’t do for you: choosing the right one, setting it up, writing the rules and getting people to follow them.' },
   { title: 'Should I just ban AI in my office?', text: 'You can, but people may keep using it on their phones, where you can’t see it. A company account with clear rules is easier to manage.' },

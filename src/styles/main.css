@@ -1944,7 +1944,7 @@ input[type='checkbox'] {
 .home-end h2 {
   font-size: clamp(3.25rem, 10vw, 9rem);
   line-height: 0.95;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.028em;
 }
 .home-end-row {
   display: flex;
@@ -2474,7 +2474,7 @@ h3 {
 .stage h1 {
   font-size: clamp(4.5rem, 24vw, 7.5rem);
   line-height: 0.86;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.028em;
 }
 @media (min-width: 700px) {
   .stage h1 {

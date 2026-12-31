@@ -6,8 +6,8 @@ import Footer from './Footer';
 import NeuralBackground from './NeuralBackground';
 import { metaFor } from '../seo';
 
-function scrollToHashOrTop() {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+function scrollToHashOrTop(hash: string) {
+  const id = decodeURIComponent(hash.slice(1));
   const el = id ? document.getElementById(id) : null;
   if (el) el.scrollIntoView();
   else window.scrollTo(0, 0);
@@ -22,6 +22,8 @@ function ScrollProgress() {
 export default function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
   const prev = useRef<string | null>(null);
+  const target = useRef(hash);
+  target.current = hash;
 
   useEffect(() => {
     const meta = metaFor(pathname);
@@ -38,9 +40,9 @@ export default function Layout({ children }: { children: ReactNode }) {
     const samePage = prev.current === pathname;
     prev.current = pathname;
     if (first) {
-      if (hash) scrollToHashOrTop();
+      if (hash) scrollToHashOrTop(hash);
     } else if (samePage) {
-      scrollToHashOrTop();
+      scrollToHashOrTop(hash);
     }
   }, [pathname, hash]);
 
@@ -55,7 +57,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <AnimatePresence
         mode="wait"
         initial={false}
-        onExitComplete={() => requestAnimationFrame(scrollToHashOrTop)}
+        onExitComplete={() => requestAnimationFrame(() => scrollToHashOrTop(target.current))}
       >
         <motion.main
           id="main"
