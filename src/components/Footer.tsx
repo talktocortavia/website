@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { MotionSwitch } from './calm';
 import Logo from './Logo';
 import { SITE, mailto } from '../data/site';
 
 export default function Footer() {
   return (
     <motion.footer
+      data-rv=""
       className="site-footer"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -37,6 +39,7 @@ export default function Footer() {
         <span>
           © {SITE.year} {SITE.legalName}
         </span>
+        <MotionSwitch />
         <span>cortavia.in</span>
       </div>
     </motion.footer>

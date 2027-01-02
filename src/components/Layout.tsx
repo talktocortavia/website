@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import Header from './Header';
 import Footer from './Footer';
+import { CalmProvider, MotionNotice } from './calm';
 import NeuralBackground from './NeuralBackground';
 import { metaFor } from '../seo';
 
@@ -47,7 +48,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, [pathname, hash]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <CalmProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -70,6 +71,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </motion.main>
       </AnimatePresence>
       <Footer />
-    </MotionConfig>
+      <MotionNotice />
+    </CalmProvider>
   );
 }

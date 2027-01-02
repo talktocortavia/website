@@ -26,7 +26,8 @@ export default function Header() {
   // Slide away when scrolling down, come back on any scroll up.
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setPastHero(y > window.innerHeight - 72);
+    const cover = document.getElementById('cover');
+    setPastHero(cover ? cover.getBoundingClientRect().top < 72 : false);
     if (y < 120) setHidden(false);
     else if (y > prev + 4) setHidden(true);
     else if (y < prev - 4) setHidden(false);

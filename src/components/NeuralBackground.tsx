@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { useCalm } from './calm';
 
 interface Node {
   x: number;
@@ -43,12 +43,11 @@ const CONTENT = '#main :is(h1, h2, h3, p, svg, button, .btn, li, .sheet, .boss, 
 /**
  * A quiet network of slowly drifting nodes behind the top section of a page; everything below
  * is plain. It stays in the open space: nodes and links fade out near words and pictures. It
- * pauses when out of sight. With `inside`, it fills its parent (the dark homepage hero) instead,
- * in light green. It draws a still frame when the visitor prefers reduced motion.
+ * pauses when out of sight. It draws a still frame when the visitor prefers reduced motion.
  */
-export default function NeuralBackground({ inside = false }: { inside?: boolean }) {
+export default function NeuralBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
 
   useEffect(() => {
     const canvas = ref.current;
@@ -64,8 +63,8 @@ export default function NeuralBackground({ inside = false }: { inside?: boolean 
     let raf = 0;
     let last = 0;
 
-    const rgb = inside ? '166, 219, 166' : '26, 106, 26';
-    const height = () => Math.round(inside ? canvas.parentElement!.offsetHeight : heroEnd());
+    const rgb = '26, 106, 26';
+    const height = () => Math.round(heroEnd());
 
     const build = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -239,7 +238,7 @@ export default function NeuralBackground({ inside = false }: { inside?: boolean 
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [reduce, inside]);
+  }, [reduce]);
 
   return <canvas ref={ref} className="neural" aria-hidden="true" />;
 }

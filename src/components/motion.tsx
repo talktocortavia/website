@@ -2,11 +2,11 @@ import { useRef, type CSSProperties, type ElementType, type ReactNode } from 're
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   type HTMLMotionProps,
   type Variants,
 } from 'motion/react';
+import { useCalm } from './calm';
 
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
 
@@ -28,6 +28,7 @@ export function Reveal({
   const Tag = motion[as] as ElementType;
   return (
     <Tag
+      data-rv=""
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -87,7 +88,7 @@ export function StaggerItem({
 }) {
   const Tag = motion[as] as ElementType;
   return (
-    <Tag className={className} variants={staggerChild}>
+    <Tag data-rv="" className={className} variants={staggerChild}>
       {children}
     </Tag>
   );
@@ -96,7 +97,7 @@ export function StaggerItem({
 /** Nudges its child toward the pointer, like a magnet. Off for touch and reduced motion. */
 export function Magnetic({ children, strength = 0.28 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 18, mass: 0.4 });
@@ -140,6 +141,7 @@ export function Words({ text, load = false }: { text: string; load?: boolean }) 
         ) : (
           <span key={i}>
             <motion.span
+              data-rv=""
               className="word-seen"
               initial={{ opacity: 0, y: '0.35em', filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
